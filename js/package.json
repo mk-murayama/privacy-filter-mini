@@ -1,0 +1,47 @@
+{
+  "name": "privacy-filter-mini",
+  "version": "0.1.0",
+  "description": "Find and mask Japanese and English PII on your machine before text goes to an AI. No dependencies.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "types": "./index.d.ts",
+  "bin": {
+    "privacy-filter-mini-guard": "bin/claude-code-hook.js"
+  },
+  "files": [
+    "src",
+    "bin",
+    "index.d.ts"
+  ],
+  "scripts": {
+    "test": "node --test --test-timeout=10000",
+    "eval": "node scripts/eval-synth.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "pii",
+    "privacy",
+    "redaction",
+    "masking",
+    "anonymization",
+    "japanese",
+    "claude-code",
+    "hooks"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mk-murayama/privacy-filter-mini.git",
+    "directory": "js"
+  },
+  "homepage": "https://github.com/mk-murayama/privacy-filter-mini/tree/main/js#readme",
+  "bugs": "https://github.com/mk-murayama/privacy-filter-mini/issues",
+  "author": "mk-murayama",
+  "license": "Apache-2.0"
+}
