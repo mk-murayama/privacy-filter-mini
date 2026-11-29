@@ -4,16 +4,14 @@ Find and mask Japanese and English PII on your machine before text goes to an AI
 
 社外のAIに文章を送る前に、日本語と英語の個人情報や秘密情報を手元で見つけて仮名に置き換えるライブラリです。正規表現、検査数字、語の一覧で判定します。依存パッケージはありません。Claude Code に入力した文を送信前に止める hook も入っています。
 
-npmにはまだ公開していないので、リポジトリを clone して使います。Node.js 20以上で動きます（テストは20.20.0と25.6.1で実行）。
+Node.js 20以上で動きます（テストは20.20.0と25.6.1で実行）。
 
 このリポジトリのONNXモデルは使いません。ラベルは OpenAI Privacy Filter と同じ8種類なので、モデルが見つけた範囲も `mask` に渡して一緒に伏せられます。
 
 ## 使い方
 
 ```bash
-git clone https://github.com/mk-murayama/privacy-filter-mini.git
-cd <使うプロジェクト>
-npm install <cloneした場所>/privacy-filter-mini/js
+npm install privacy-filter-mini
 ```
 
 ```js
@@ -119,7 +117,13 @@ URLと英語の住所はルールの対象外です。英語の人名は Mr. な
 
 ### 設定
 
-リポジトリを clone して、Claude Code の設定ファイルに次を足します。`/path/to` は clone した場所に置き換えてください。
+hook のコマンドを入れます。
+
+```bash
+npm install -g privacy-filter-mini
+```
+
+Claude Code の設定ファイルに次を足します。
 
 ```json
 {
@@ -129,7 +133,7 @@ URLと英語の住所はルールの対象外です。英語の人名は Mr. な
         "hooks": [
           {
             "type": "command",
-            "command": "node /path/to/privacy-filter-mini/js/bin/claude-code-hook.js",
+            "command": "privacy-filter-mini-guard",
             "onFailure": "block"
           }
         ]
@@ -147,10 +151,12 @@ URLと英語の住所はルールの対象外です。英語の人名は Mr. な
 
 `"onFailure": "block"` を付けると、hook が起動できないときや失敗したとき、時間切れのときにも送信を止めます（Claude Code v2.1.295以降）。付けないと、そのときの文はそのまま Claude に渡ります。
 
+Claude Code が `privacy-filter-mini-guard` を見つけられないときは、`npm prefix -g` が示すフォルダの `bin/privacy-filter-mini-guard` を絶対パスで書いてください（macOS と Linux）。
+
 Claude Code を使わずに試すときは、Claude Code が渡すのと同じ形の JSON を標準入力に渡します。
 
 ```bash
-echo '{"session_id":"try","prompt":"折り返しは090-1234-5678にお願いします"}' | node privacy-filter-mini/js/bin/claude-code-hook.js
+echo '{"session_id":"try","prompt":"折り返しは090-1234-5678にお願いします"}' | privacy-filter-mini-guard
 ```
 
 1回目は次のように出力して止めます。同じコマンドをもう一度実行すると、何も出力せずに終わります（通す）。
@@ -161,11 +167,11 @@ echo '{"session_id":"try","prompt":"折り返しは090-1234-5678にお願いし�
 
 ### 見る種類
 
-既定では人名（`private_person`）を除く7種類を見ます。人名は「田中さんへの返信を書いて」のような普通の依頼にもよく出るためです。`--labels` で変えられます。
+既定では人名（`private_person`）を除く7種類を見ます。人名は「田中さんへの返信を書いて」のような普通の依頼にもよく出るためです。設定の `command` に `--labels` を付けると変えられます。
 
 ```bash
-node /path/to/privacy-filter-mini/js/bin/claude-code-hook.js --labels all
-node /path/to/privacy-filter-mini/js/bin/claude-code-hook.js --labels private_phone,private_email,secret
+privacy-filter-mini-guard --labels all
+privacy-filter-mini-guard --labels private_phone,private_email,secret
 ```
 
 `all` は8種類すべてです。知らないラベルを指定すると、エラーを出して終了コード1で終わります。`"onFailure": "block"` を付けていれば、このときも送信は止まります。
@@ -191,6 +197,7 @@ node /path/to/privacy-filter-mini/js/bin/claude-code-hook.js --labels private_ph
 ## テスト
 
 ```bash
+git clone https://github.com/mk-murayama/privacy-filter-mini.git
 cd privacy-filter-mini/js
 npm test       # node --test（1件10秒まで）
 npm run eval   # 上の精度の表を出す
