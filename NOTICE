@@ -1,0 +1,19 @@
+privacy-filter-mini
+
+This product includes a modified version of OpenAI Privacy Filter
+(https://huggingface.co/openai/privacy-filter), licensed under the Apache License, Version 2.0.
+Copyright OpenAI.
+
+Modifications made in this work:
+- Reduced the mixture-of-experts layers from 128 to 12 experts per layer, selected by routing
+  frequency on Japanese and English text.
+- Retrained the kept experts and routers by distillation from the original model's token-label
+  probabilities, with simulated 4-bit quantization.
+- Replaced the embedding table with a two-tier table (52,000 tokens kept as in the original 4-bit
+  ONNX export, the remaining tokens approximated by a rank-128 factorization).
+- Re-quantized expert weights to symmetric 4-bit with block size 128, replaced routers with fp32
+  matrices, and truncated the rotary position caches to 4,096 positions.
+
+Retraining and evaluation inputs were synthetic business text generated for this work (fictional
+names, addresses and identifiers) and excerpts from Japanese Wikipedia (CC BY-SA 4.0) and
+WikiText-103 (CC BY-SA). These texts are not redistributed in this package.

@@ -1,0 +1,131 @@
+{
+ "128": {
+  "size": {
+   "attn/other": 40.4,
+   "router": 0.4,
+   "experts": 794.3,
+   "embed": 20.5,
+   "total": 855.6
+  },
+  "metrics": {
+   "synth_ja_eval": {
+    "agree": 0.9489101650030556,
+    "agree_ent": 0.9217383464069967,
+    "kl": 0.092669824120071,
+    "span_f1_vs_teacher": 0.6647209047792776,
+    "gold_f1_student": 0.3551273227804543,
+    "gold_f1_teacher": 0.3809856693463824,
+    "gold_hit_student": 0.7270323859881032,
+    "gold_hit_teacher": 0.7303370786516854
+   },
+   "synth_en_eval": {
+    "agree": 0.9665184773548208,
+    "agree_ent": 0.9558894813378574,
+    "kl": 0.12218083785744478,
+    "span_f1_vs_teacher": 0.9004940014114325,
+    "gold_f1_student": 0.8059490084985834,
+    "gold_f1_teacher": 0.8631426502534394,
+    "gold_hit_student": 0.9738372093023255,
+    "gold_hit_teacher": 0.9752906976744186
+   },
+   "wiki_ja_eval": {
+    "agree": 0.998702667639666,
+    "agree_ent": 1.0,
+    "kl": 0.004216271285530528,
+    "span_f1_vs_teacher": 0.7692307692307692
+   },
+   "wiki_en_eval": {
+    "agree": 0.9948369825031074,
+    "agree_ent": 0.71900826446281,
+    "kl": 0.01677275845192989,
+    "span_f1_vs_teacher": 0.6341463414634146
+   }
+  }
+ },
+ "32": {
+  "size": {
+   "attn/other": 40.4,
+   "router": 0.1,
+   "experts": 198.6,
+   "embed": 20.5,
+   "total": 259.5
+  },
+  "metrics": {
+   "synth_ja_eval": {
+    "agree": 0.9247911998370341,
+    "agree_ent": 0.8961319989180416,
+    "kl": 0.20281944347605027,
+    "span_f1_vs_teacher": 0.602470930232558,
+    "gold_f1_student": 0.3462461432979088,
+    "gold_f1_teacher": 0.3809856693463824,
+    "gold_hit_student": 0.7303370786516854,
+    "gold_hit_teacher": 0.7303370786516854
+   },
+   "synth_en_eval": {
+    "agree": 0.9540150041678244,
+    "agree_ent": 0.9381968007755696,
+    "kl": 0.13890520210092439,
+    "span_f1_vs_teacher": 0.848901098901099,
+    "gold_f1_student": 0.760854583046175,
+    "gold_f1_teacher": 0.8631426502534394,
+    "gold_hit_student": 0.9752906976744186,
+    "gold_hit_teacher": 0.9752906976744186
+   },
+   "wiki_ja_eval": {
+    "agree": 0.9914862563853077,
+    "agree_ent": 0.28,
+    "kl": 0.02806908700271139,
+    "span_f1_vs_teacher": 0.23529411764705885
+   },
+   "wiki_en_eval": {
+    "agree": 0.9866143990821302,
+    "agree_ent": 0.7355371900826446,
+    "kl": 0.042105424279881405,
+    "span_f1_vs_teacher": 0.56
+   }
+  }
+ },
+ "16": {
+  "size": {
+   "attn/other": 40.4,
+   "router": 0.1,
+   "experts": 99.3,
+   "embed": 20.5,
+   "total": 160.2
+  },
+  "metrics": {
+   "synth_ja_eval": {
+    "agree": 0.8990833163577103,
+    "agree_ent": 0.8766567487151745,
+    "kl": 0.34134697438249917,
+    "span_f1_vs_teacher": 0.5330475169703465,
+    "gold_f1_student": 0.3265856950067476,
+    "gold_f1_teacher": 0.3809856693463824,
+    "gold_hit_student": 0.7461996034368804,
+    "gold_hit_teacher": 0.7303370786516854
+   },
+   "synth_en_eval": {
+    "agree": 0.9133092525701584,
+    "agree_ent": 0.9008725157537567,
+    "kl": 0.3205951700172066,
+    "span_f1_vs_teacher": 0.7623626373626374,
+    "gold_f1_student": 0.6781529979324603,
+    "gold_f1_teacher": 0.8631426502534394,
+    "gold_hit_student": 0.9694767441860465,
+    "gold_hit_teacher": 0.9752906976744186
+   },
+   "wiki_ja_eval": {
+    "agree": 0.9885672585745561,
+    "agree_ent": 0.08,
+    "kl": 0.036929522622299524,
+    "span_f1_vs_teacher": 0.11764705882352942
+   },
+   "wiki_en_eval": {
+    "agree": 0.9782962042260255,
+    "agree_ent": 0.6942148760330579,
+    "kl": 0.08693902185572153,
+    "span_f1_vs_teacher": 0.42016806722689076
+   }
+  }
+ }
+}
