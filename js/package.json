@@ -1,6 +1,6 @@
 {
   "name": "privacy-filter-mini",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Find and mask Japanese and English PII on your machine before text goes to an AI. No dependencies.",
   "type": "module",
   "exports": {
