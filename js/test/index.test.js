@@ -67,3 +67,33 @@ test("mask gives one placeholder per value, takes model spans, and unmask restor
   ];
   assert.equal(mask("0123456789abcdefghij!", { spans: overlapping }).text, "[ADDRESS_1]!");
 });
+
+test("detect finds names and postal codes when OCR drops the colon or 〒", () => {
+  const text = [
+    "担当佐藤花子",
+    "確認中村",
+    "名義人山田太郎",
+    "１００－０００１　東京都千代田区千代田１－１",
+    "100-0001",
+    "大阪府大阪市北区梅田1-2-3",
+    "郵便番号1000001",
+  ].join("\n");
+  assert.deepEqual(
+    detect(text).map((s) => [s.label, s.text]),
+    [
+      ["private_person", "佐藤花子"],
+      ["private_person", "中村"],
+      ["private_person", "山田太郎"],
+      ["private_address", "１００－０００１　東京都千代田区千代田１－１"],
+      ["private_address", "100-0001\n大阪府大阪市北区梅田1-2-3"],
+      ["private_address", "1000001"],
+    ],
+  );
+});
+
+test("detect leaves out words after a label that only start like a surname, and bare numbers", () => {
+  const text =
+    "担当中野区。宛先千葉県庁。担当上野駅前店。確認中島工場。担当中山間地域。出席者全員。確認事項。作成中。" +
+    "名義変更。緊急連絡先一覧。品番100-0001。注文番号123-4567。受付番号100-0001の方。";
+  assert.deepEqual(detect(text), []);
+});

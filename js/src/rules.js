@@ -16,6 +16,9 @@ const CITY =
   "(?:さいたま|つくばみらい|つくば|いわき|ひたちなか|かすみがうら|みどり|みよし|あま|うきは|えびの|むつ|あわら|" +
   "かほく|たつの|いすみ|[" + KANJI + "ァ-ヴー]{1,5}?)";
 const POSTAL = /〒 ?\d{3}-?\d{4}/.source;
+// OCR often drops 〒, so before a prefecture or a city a bare 100-0001 still counts as a postal code.
+// The hyphen is required then, and the guard keeps it from starting inside a phone number.
+const POSTAL_PREFIX = "(?:" + POSTAL + "|(?<![\\d-])\\d{3}-\\d{4})\\s?";
 const BLOCK = /\d{1,5}(?:丁目|番地|番|号|-)(?:\d{1,5}(?:丁目|番地|番|号|-)?){0,3}/.source;
 const ROOM = /(?: ?[^\s\d、。,「」『』()]{1,20}?\d{1,5}(?:号室|階|F))?/.source;
 const DATE =
@@ -44,6 +47,15 @@ const NAME_LABELS =
   "代表者|作成者|作成|確認者?|承認者?|退職者|入社者|緊急連絡先|連絡先|宛名|宛先|差出人|送信者|受取人|患者名?|" +
   "利用者名?|ご依頼主";
 const NAME_LABELS_WITH_WA = "氏名|お名前|名前|名義人?|宛名|担当者?";
+// Labels that a name may follow with nothing between them, as in 担当佐藤花子 when OCR drops the colon.
+// Bare 連絡先 is left out, since a phone number or a company usually follows it. A name here must
+// still start with a common surname, which keeps out 確認中, 作成日 and 緊急連絡先一覧.
+const TIGHT_NAME_LABELS =
+  "氏名|お名前|名前|担当者?|出席者|参加者|欠席者|予定者|申込者|申請者|応募者|契約者|依頼者|購入者|責任者|代表者|" +
+  "作成者?|確認者?|承認者|宛名|宛先|差出人|送信者|受取人|ご依頼主|名義人?|緊急連絡先";
+// Place and organization words such as 中野区, 千葉県庁, 上野駅, 中西部, 中山間 and 中島工場 start
+// like a surname, so a name with one of these right after the surname is not taken.
+const AFTER_SURNAME_NOT_NAME = "都道府県市区郡町村駅線局署港庁部課係間工支店社所";
 // A name after a label ends before the next label (作成：佐々木　確認：…) and before 様 or 氏,
 // and does not stop inside a run of kanji.
 const LABELED_NAME =
@@ -120,12 +132,12 @@ const RULES = [
   { label: "private_address", re: new RegExp(POSTAL, "g") },
   {
     label: "private_address",
-    re: new RegExp("(?:" + POSTAL + " ?)?(?:" + PREFECTURE + ")" + TOWN + "{1,15}?" + BLOCK + ROOM, "g"),
+    re: new RegExp("(?:" + POSTAL_PREFIX + ")?(?:" + PREFECTURE + ")" + TOWN + "{1,15}?" + BLOCK + ROOM, "g"),
   },
   {
     label: "private_address",
     re: new RegExp(
-      "(?:" + POSTAL + " ?)?" + CITY + "[市区町村]" + TOWN +
+      "(?:" + POSTAL_PREFIX + ")?" + CITY + "[市区町村]" + TOWN +
         "{0,12}?\\d{1,5}(?:丁目\\d{1,5}|-\\d{1,5}-\\d{1,5})(?:(?:番地|番|号|-)\\d{0,5})*" + ROOM,
       "g",
     ),
@@ -180,6 +192,17 @@ const RULES = [
     ),
     group: 1,
     check: isLabeledName,
+  },
+  {
+    label: "private_person",
+    re: new RegExp("(?:" + TIGHT_NAME_LABELS + ")(" + LABELED_NAME + "|" + KATAKANA_NAME + "(?![ァ-ヴー]))", "dg"),
+    group: 1,
+    check: isTightLabeledName,
+  },
+  {
+    label: "private_address",
+    re: /(?:郵便番号|postal code|zip(?: code)?)[^\d\n]{0,4}?(\d{3}-?\d{4})(?![\d-])/dgi,
+    group: 1,
   },
   { label: "private_person", re: /\b(?:Mr|Mrs|Ms|Miss|Dr|Prof)\.? ([A-Z][a-z]+(?: [A-Z][a-z]+)?)/dg, group: 1 },
 ];
@@ -276,6 +299,14 @@ function isLabeledName(name) {
   if (name.includes("・")) return isNameWord(name);
   const plain = name.replace(/ /g, "");
   return SURNAMES.some((s) => plain.startsWith(s)) && isNameWord(plain);
+}
+
+function isTightLabeledName(name) {
+  if (!isLabeledName(name)) return false;
+  const plain = name.replace(/ /g, "");
+  const surname = SURNAMES.filter((s) => plain.startsWith(s)).sort((a, b) => b.length - a.length)[0];
+  const next = plain[surname?.length ?? 0];
+  return !surname || !next || !AFTER_SURNAME_NOT_NAME.includes(next);
 }
 
 function isNameWord(name) {
